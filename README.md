@@ -1,61 +1,48 @@
-# Pontualidade de voos no Brasil (dados abertos da ANAC)
+# ✈️ Pontualidade de voos ANAC, outubro/2026
 
-Projeto em andamento: análise de pontualidade e cancelamentos de voos regulares com Power Query, SQL e Power BI.
+Dashboard em Power BI que analisa a pontualidade e os cancelamentos de voos com dados da ANAC.
 
-## Objetivo
-Responder, com dados reais e públicos: qual a pontualidade dos voos, qual a taxa de cancelamento e como esses indicadores variam por companhia, aeroporto e rota.
+![Dashboard](dashboard.png)
 
-## Fonte dos dados
-- ANAC, Voo Regular Ativo (VRA), outubro de 2026
-- Portal: https://sistemas.anac.gov.br/dadosabertos/
-- Licença: Creative Commons Attribution
+## Perguntas respondidas
 
-## Base de dados
-- 87.130 voos (uma linha por etapa de voo)
-- Colunas usadas: empresa aérea, número do voo, aeródromos de origem e destino, partida e chegada (previstas e reais) e situação do voo
+- Qual é a pontualidade geral no período?
+- Como ela varia ao longo dos dias?
+- Como se saem as 10 companhias e as 10 origens com mais voos?
 
-## Regras e métricas
-- Atraso de partida (min) = partida real - partida prevista
-- Atraso de chegada (min) = chegada real - chegada prevista
-- Pontual: chegada com até 15 minutos de atraso (regra definida neste projeto)
-- Atrasado: chegada com mais de 15 minutos de atraso
-- Cancelado: situação do voo igual a CANCELADO
-- Sem horário previsto: voo realizado sem partida e chegada previstas, o que impede o cálculo do atraso
-- Pontualidade (%) = Pontual ÷ (Pontual + Atrasado)
-- Taxa de cancelamento (%) = Cancelados ÷ Total de voos
+## Números principais
 
-## Resultados preliminares (Power Query)
-| Categoria | Voos |
+| Indicador | Valor |
 |---|---|
-| Pontual | 66.272 |
-| Atrasado | 15.715 |
-| Sem horário previsto | 2.478 |
-| Cancelado | 2.665 |
-| Total | 87.130 |
+| Total de voos | 87.130 |
+| Voos cancelados | 2.665 |
+| Taxa de cancelamento | 3,1% |
+| Pontualidade | 80,8% |
 
-- Pontualidade: 80,8% (66.272 de 81.987 voos com horário previsto)
-- Taxa de cancelamento: 3,06%
+## Destaques
 
-## Tratamento dos dados
-1. Importação do CSV (separador ponto e vírgula) no Power Query
-2. Remoção das linhas iniciais e promoção do cabeçalho
-3. Conversão de tipos (texto para códigos, data e hora para horários)
-4. Remoção de colunas sem informação (justificativa com valor único N/A)
-5. Cálculo do atraso de partida e de chegada em minutos
-6. Classificação de pontualidade em colunas condicionais
+- A pontualidade diária variou bastante, com o pior dia perto de 67% (09/10).
+- Entre as 10 companhias com mais voos, a ARG teve a menor pontualidade, cerca de 51%.
+- Entre as 10 origens com mais voos, SBGR (Guarulhos) teve a menor, cerca de 70%.
 
-## Limites da análise
-- Apenas um mês de dados (outubro de 2026)
-- A coluna de justificativa vem sem informação (N/A), então não analiso as causas dos atrasos
-- A pontualidade considera apenas voos com horário previsto (81.987 voos)
-- Os 2.478 voos sem horário previsto parecem ser voos fora da programação, mas isso ainda precisa ser confirmado
-- Resultados ainda não validados por um segundo caminho (SQL)
+## Critério de pontualidade
 
-## Próximos passos
-- Validar os resultados em SQL (SQLite) com CTE
-- Criar o modelo em estrela (fato de voos e dimensões de calendário, aeroporto e companhia)
-- Construir o dashboard no Power BI e documentar as medidas em DAX
-- Registrar insights com apoio de IA, conferidos manualmente
+Voo pontual: chegada com até 15 minutos de atraso. Acima disso, é atrasado.
 
-## Status
-Em andamento.
+Pontualidade = pontuais ÷ (pontuais + atrasados). Voos cancelados e voos sem horário para o cálculo ficam de fora.
+
+## Ferramentas e etapas
+
+- **Power Query:** tratamento dos dados e cálculo dos atrasos.
+- **Modelagem:** tabela `fato_voos` relacionada à `dim_calendario`.
+- **DAX:** medidas de total, cancelamento e pontualidade.
+- **Power BI:** cartões, filtros, gráfico diário e rankings.
+
+## Limitações
+
+- A análise cobre um período curto e não indica tendência de longo prazo.
+- Os gráficos mostram o que aconteceu, não a causa dos atrasos.
+
+## Fonte
+
+Dados abertos da ANAC.
